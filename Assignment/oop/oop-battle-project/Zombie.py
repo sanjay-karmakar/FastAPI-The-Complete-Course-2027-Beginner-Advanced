@@ -10,5 +10,8 @@ class Zombie(Enemy):
 	def talk(self):				# Method Overriding
 		return f"*Grumbling*"
 
+	def attack(self):				# Method Overriding
+		return f"Zombie attack for {self.attack_damage} damage"
+
 	def spread_disease(self):	# New Method
 		return f"Zombie is trying to spread infection"

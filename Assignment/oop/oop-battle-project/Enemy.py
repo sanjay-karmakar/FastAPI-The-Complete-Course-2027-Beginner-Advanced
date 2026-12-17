@@ -10,5 +10,8 @@ class Enemy:
 	def talk(self):
 		return f"I am an enemy"
 
+	def attack(self):
+		return f"{self.__type_of_enemy} attack for {self.attack_damage} damage"
+
 	def walk_forward(self):
 		return f"{self.__type_of_enemy} move closer to you."
