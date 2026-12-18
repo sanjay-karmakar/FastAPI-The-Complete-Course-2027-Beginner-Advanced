@@ -11,7 +11,6 @@ async def first_api():
 	}
 
 
-# READ method - Get all books
 BOOKS = [
     {'title': 'Title One', 'author': 'Author One', 'category': 'science'},
     {'title': 'Title Two', 'author': 'Author Two', 'category': 'science'},
@@ -24,19 +23,19 @@ async def read_all_books():
 	return BOOKS
 
 
-# READ method - Static path param (Python reads - Chronological order TOP to BOTTOM)
+# GET Method - Static path param (Python reads - Chronological order TOP to BOTTOM)
 @app.get("/books/mybook")
 async def read_all_books():
 	return {"book_title": "My favorite book!"}
 
 
-# READ method - Dynamic param (PATH Parameter)
+# GET Method - Dynamic param (PATH Parameter)
 # @app.get("/books/{dynamic_param}")
 # async def read_all_books(dynamic_param):
 # 	return {"dynamic_param": dynamic_param}
 
 
-# READ method - Get a particular book (PATH Parameter)
+# GET Method - Get a particular book (PATH Parameter)
 @app.get("/books/{book_title}")
 async def read_book(book_title: str):
 	for book in BOOKS:
@@ -44,7 +43,7 @@ async def read_book(book_title: str):
 			return book
 
 
-# READ method - Get a particular book (QUERY Parameter - "category")
+# GET Method - Get a particular book (QUERY Parameter - "category")
 @app.get("/books/")
 async def read_book_by_category(category: str):
 	books_to_return = []
@@ -55,7 +54,7 @@ async def read_book_by_category(category: str):
 	return books_to_return
 
 
-# Get all books from a specific author using QUERY Parameter - "author"
+# GET Method - Get all books from a specific author using QUERY Parameter - "author"
 @app.get("/books/byauthor/")
 async def read_books_by_author_path(author: str):
 	books_to_return = []
@@ -66,7 +65,7 @@ async def read_books_by_author_path(author: str):
 	return books_to_return
 
 
-# Get all books from a PATH parameter - "book_author" and QUERY Parameter - "category"
+# GET Method - Get all books from a PATH parameter - "book_author" and QUERY Parameter - "category"
 @app.get("/books/{book_author}/")
 async def read_books_by_author_category_by_query(book_author: str,  category: str):
 	books_to_return = []
@@ -77,7 +76,29 @@ async def read_books_by_author_category_by_query(book_author: str,  category: st
 	return books_to_return
 
 
-# Create new book
+
+# POST Method - Create new book
 @app.post("/books/create_book")
 async def create_book(new_book=Body()):
 	BOOKS.append(new_book)
+
+
+
+# PUT Method - Update book details
+@app.put("/books/update_book")
+async def update_book(updated_book=Body()):
+	for i in range(len(BOOKS)):
+		if BOOKS[i].get("title").casefold() == updated_book.get("title").casefold():
+			# BOOKS[i].update(updated_book)
+			# OR
+			BOOKS[i] = updated_book
+
+
+
+# DELETE Method - Delete book
+@app.delete("/books/delete_book/{book_title}")
+async def delete_book(book_title: str):
+	for i in range(len(BOOKS)):
+		if BOOKS[i].get("title").casefold() == book_title.casefold():
+			BOOKS.pop(i)
+			break
