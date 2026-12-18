@@ -1,0 +1,30 @@
+Create virtual environment: python -m venv fastapienv
+
+Install FastAPI: pip install fastapi
+
+Install Uvicorn (Web Server): pip install "uvicorn[standard]"
+
+Activate virtual environment: .\fastapienv\Scripts\activate
+
+Check necessary packages are installed: pip list
+
+Deactivate virtual environment: deactivate
+
+
+Start the FastAPI application: uvicorn books:app --reload
+
+    Uvicorn         => is the web-server that comes with FastAPI
+    books           => is the Python file we are referring too which has an app = FastAPI()
+    app=FastAPI()   => this allows Uvicorn to identify we are creating a new application of FastAPI, importing all resources from "from fastapi import FastAPI"
+    --reload    => it allow our application to reload everytime if there is a code change
+
+OR
+
+We need to install additional package: pip install "fastapi[standard]"
+
+Alternate way to start FastAPI application:
+    Use fastapi dev (Recommended for development): fastapi dev books.py
+
+    Use fastapi run (Recommended for production): fastapi run books.py --reload
+
+    Or run directly with uvicorn: uvicorn books:app --reload
