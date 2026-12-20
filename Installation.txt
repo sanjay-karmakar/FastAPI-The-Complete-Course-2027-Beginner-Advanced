@@ -28,3 +28,8 @@ Alternate way to start FastAPI application:
     Use fastapi run (Recommended for production): fastapi run books.py --reload
 
     Or run directly with uvicorn: uvicorn books:app --reload
+
+
+
+Installing Database
+    pip install sqlalchemy pymysql cryptography
