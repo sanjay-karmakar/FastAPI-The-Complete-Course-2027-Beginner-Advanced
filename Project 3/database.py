@@ -16,7 +16,7 @@ DATABASE_URL = f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}/{DB_NAME}?charset
 # Create an engine
 engine = create_engine(
 	DATABASE_URL,
-	pool_pre_ping=True,
+	pool_pre_ping=True,	# Using pool_pre_ping=True in SQLAlchemy prevents database crashes caused by stale or dropped connections.
 )
 
 # Create database session

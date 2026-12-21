@@ -33,3 +33,47 @@ Alternate way to start FastAPI application:
 
 Installing Database
     pip install sqlalchemy pymysql cryptography
+
+
+
+SQLite 3
+    CREATE TABLE todos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title VARCHAR(100) NOT NULL UNIQUE,
+        description VARCHAR(250) NULL,
+        priority INTEGER NULL,
+        complete BOOLEAN DEFAULT 0
+    );
+
+    INSERT Query=>
+        INSERT INTO todos (title, description, priority, complete) VALUES
+        ('Learn FastAPI', 'Complete the SQLAlchemy and MySQL setup', 1, FALSE),
+        ('Build Todo API', 'Create GET, POST, PUT, and DELETE endpoints', 2, FALSE),
+        ('Test with Swagger UI', 'Verify all routes in /docs', 3, TRUE),
+        ('Deploy Application', 'Prepare environment variables for production', 4, FALSE);
+
+    SELECT * FROM todos;
+
+    for different style of table views in CLI =>
+        .mode markdown
+        SELECT * FROM todos;
+
+        .mode box
+        SELECT * FROM todos;
+
+        .mode table
+        SELECT * FROM todos;
+
+        .mode list
+        SELECT * FROM todos;
+
+    Exit from mode view =>
+        .quit
+
+    UPDATE Query =>
+        UPDATE todos SET title = 'Test Title 3' WHERE id = 3;
+
+    DELETE Query =>
+        DELETE FROM todos WHERE id = 3;
+
+
