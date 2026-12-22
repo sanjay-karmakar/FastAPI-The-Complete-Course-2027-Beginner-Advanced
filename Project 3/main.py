@@ -1,10 +1,11 @@
 from typing import Annotated
 
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, Path, HTTPException
 
 from database import Base, engine, get_db
 import models
 from schemas import TodoRequest
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from starlette import status
 
@@ -24,8 +25,8 @@ def read_all(db: db_dependency):
 
 
 # READ ONE BY ID (GET) - Get Todo by ID
-@app.get("/todo/{todo_id}", status_code=status.HTTP_200_OK)
-def read_todo(db: db_dependency, todo_id: int):
+@app.get("/todos/{todo_id}", status_code=status.HTTP_200_OK)
+def read_one(db: db_dependency, todo_id: int = Path(gt=0)):
 	todo_model = db.query(models.Todos).filter(models.Todos.id == todo_id).first()
 	if todo_model is None:
 		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Todo not found')
@@ -33,7 +34,7 @@ def read_todo(db: db_dependency, todo_id: int):
 
 
 # CREATE (POST) - Endpoint to add a new todo item to the database
-@app.post("/todos", status_code=status.HTTP_201_CREATED)
+@app.post("/todo", status_code=status.HTTP_201_CREATED)
 def create_todo(db: db_dependency, todo_request: TodoRequest):
 	# Convert validated Pydantic data into a SQLAlchemy ORM model instance.
 	# At this point, todo_model.id is None because MySQL hasn't saved it yet.
@@ -50,3 +51,29 @@ def create_todo(db: db_dependency, todo_request: TodoRequest):
 
 	# Return the newly created record (FastAPI automatically serializes it to JSON)
 	return todo_model
+
+
+# UPDATE (PUT) - Endpoint to update a todo item to the database
+@app.put("/todo/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
+def update_todo(db: db_dependency, todo_request: TodoRequest, todo_id: int = Path(gt=0)):
+	# Fetch the existing record from MySQL
+	todo_model = db.query(models.Todos).filter(models.Todos.id == todo_id).first()
+
+	# Return 404 if the ID doesn't exist
+	if todo_model is None:
+		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found.")
+
+	# Overwrite the existing fields with the validated request data
+	todo_model.title = todo_request.title
+	todo_model.description = todo_request.description
+	todo_model.priority = todo_request.priority
+	todo_model.complete = todo_request.complete
+
+	# Stage and save the updated record to MySQL
+	try:
+		db.add(todo_model)
+		db.commit()
+	except IntegrityError:
+		db.rollback()
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A todo with this title already exists.")
+
