@@ -24,6 +24,14 @@ class UserRequest(BaseModel):
 
 
 # Pydantic Schema for Request Validation
+class UserVerification(BaseModel):
+	password: str
+	new_password: str = Field(min_length=8)
+
+
+
+
+# Pydantic Schema for Request Validation
 class TodoRequest(BaseModel):
 	title: str = Field(min_length=1)
 	description: str | None = Field(default=None, max_length=100)
