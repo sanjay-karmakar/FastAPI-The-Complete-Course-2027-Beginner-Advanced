@@ -16,10 +16,8 @@ from passlib.context import CryptContext
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from jose import jwt, JWTError
 
-
 SECRET_KEY = os.environ.get("SECRET_KEY")
 ALGORITHM = os.environ.get("ALGORITHM")
-
 
 router = APIRouter(
 	prefix="/auth",
@@ -29,7 +27,6 @@ router = APIRouter(
 bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_bearer = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
-
 # Reusable Database Dependency
 db_dependency = Annotated[Session, Depends(get_db)]
 
@@ -38,7 +35,6 @@ db_dependency = Annotated[Session, Depends(get_db)]
 async def get_users(db: db_dependency):
 	users = db.query(models.Users).all()
 	return users
-
 
 
 # Create a new user
@@ -66,12 +62,11 @@ async def create_user(db: db_dependency, user_request: UserRequest):
 		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User already exists")
 
 
-
 # Helper 1: Verify username and password against MySQL
 def authenticate_user(username: str, password: str, db: db_dependency):
 	user = db.query(models.Users).filter(models.Users.username == username).first()
 	if not user:
-		return False
+		return None
 	if not bcrypt_context.verify(password, user.password):
 		return None
 
@@ -86,8 +81,7 @@ def create_access_token(username: str, user_id: int, role: str | None, expires_d
 		'role': role,
 		'exp': datetime.now(timezone.utc) + expires_delta
 	}
-	return jwt.encode(payload, SECRET_KEY, ALGORITHM)
-
+	return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
 async def get_current_user(token: Annotated[str, Depends(oauth2_bearer)]):
@@ -106,12 +100,12 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_bearer)]):
 		raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate user")
 
 
-
 @router.post("/token", status_code=status.HTTP_200_OK)
 def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: db_dependency):
 	user = authenticate_user(form_data.username, form_data.password, db)
 	if not user:
 		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Incorrect username or password")
 	else:
-		token = create_access_token(username=user.username, user_id=user.id, role=user.role, expires_delta=timedelta(minutes=30))
+		token = create_access_token(username=user.username, user_id=user.id, role=user.role,
+		                            expires_delta=timedelta(minutes=30))
 		return {"access_token": token, "token_type": "bearer"}
