@@ -39,6 +39,12 @@ def read_all(db: db_dependency):
 	return db.query(models.Todos).all()
 
 
+# READ ALL (GET) - Get all Todos
+@router.get("/by-logged-in-user", status_code=status.HTTP_200_OK)
+def read_all_by_logged_in_user(user: user_dependency, db: db_dependency):
+	return db.query(models.Todos).filter(models.Todos.user_id == user.get("user_id")).all()
+
+
 # READ ONE BY ID (GET) - Get Todo by ID
 @router.get("/{todo_id}", status_code=status.HTTP_200_OK)
 def read_one(db: db_dependency, todo_id: int = Path(gt=0)):
