@@ -42,6 +42,9 @@ def read_all(db: db_dependency):
 # READ ALL (GET) - Get all Todos
 @router.get("/by-logged-in-user", status_code=status.HTTP_200_OK)
 def read_all_by_logged_in_user(user: user_dependency, db: db_dependency):
+	if user is None:
+		raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication Failed!")
+
 	return db.query(models.Todos).filter(models.Todos.user_id == user.get("user_id")).all()
 
 
@@ -49,6 +52,19 @@ def read_all_by_logged_in_user(user: user_dependency, db: db_dependency):
 @router.get("/{todo_id}", status_code=status.HTTP_200_OK)
 def read_one(db: db_dependency, todo_id: int = Path(gt=0)):
 	todo_model = db.query(models.Todos).filter(models.Todos.id == todo_id).first()
+	if todo_model is None:
+		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Todo not found')
+	return todo_model
+
+
+# READ ONE BY ID and USER ID (GET) - Get Todo by ID
+@router.get("/by-logged-in-user/{todo_id}", status_code=status.HTTP_200_OK)
+def read_one_by_logged_in_user(user: user_dependency, db: db_dependency, todo_id: int = Path(gt=0)):
+	if user is None:
+		raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication Failed!")
+
+	todo_model = (db.query(models.Todos).filter(models.Todos.id == todo_id)
+				  .filter(models.Todos.user_id == user.get("user_id")).first())
 	if todo_model is None:
 		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Todo not found')
 	return todo_model

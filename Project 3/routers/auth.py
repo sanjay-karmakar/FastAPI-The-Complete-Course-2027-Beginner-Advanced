@@ -90,12 +90,12 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_bearer)]):
 
 		username: str = payload.get("sub")
 		user_id: int = payload.get("id")
-		role: str = payload.get("role")
+		user_role: str = payload.get("role")
 
 		if not username or not user_id:
 			raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
-		return {'username': username, 'user_id': user_id, 'role': role}
+		return {'username': username, 'user_id': user_id, 'user_role': user_role}
 	except JWTError:
 		raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate user")
 
