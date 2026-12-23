@@ -35,6 +35,19 @@ Installing Database
     pip install sqlalchemy pymysql cryptography
 
 
+Password package
+    pip install passlib
+    pip install bcrypt==4.0.1
+
+    pip install python-multipart
+
+    For JWT Token:
+    pip install "python-jose[cryptography]"
+
+    To generate a secret key:
+    python -c "import secrets; print(secrets.token_hex(32))"
+
+
 
 SQLite 3
     CREATE TABLE todos (
