@@ -1,0 +1,10 @@
+Alembic?
+    Alembic is a powerful migration tool that allows us to modify our database schemes.
+
+    pip install alembic
+
+    #1. alembic init <environment_nane>     => Initialize a NEW, generic environment
+    #2. alembic revision -m <message>       => How we create a NEW alembic file where we can add some type of database upgrade.
+                                                Each new revision will have a Revision #ID
+    #3.     alembic upgrade <revision #>    => Run our UPGRADE migration to our database. It defines how we actually run the migration.
+    #4.     alembic downgrade -1            => Run our DOWNGRADE migration to our database
