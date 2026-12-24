@@ -8,6 +8,12 @@ app = FastAPI()
 # Creates all tables defined in models.py if they don't exist yet
 Base.metadata.create_all(bind=engine)
 
+
+@app.get("/healthy")
+def health_check():
+	return {"status": "Healthy"}
+
+
 app.include_router(auth.router)
 app.include_router(todos.router)
 app.include_router(admin.router)
