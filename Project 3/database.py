@@ -6,12 +6,21 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 load_dotenv()
 
+DB_TYPE = os.environ.get("DB_TYPE", "mysql").lower()
 DB_HOST = os.environ.get("DB_HOST")
 DB_USER = os.environ.get("DB_USER")
 DB_PASS = os.environ.get("DB_PASS")
 DB_NAME = os.environ.get("DB_NAME")
 
-DATABASE_URL = f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}/{DB_NAME}"
+# Formats "user:pass@" if password exists, or "user@" if password is blank
+auth = f"{DB_USER}:{DB_PASS}" if DB_PASS else DB_USER
+
+if DB_TYPE in ("postgres", "postgresql"):
+	DB_PORT = os.environ.get("DB_PORT", 5432)
+	DATABASE_URL = f"postgresql+psycopg://{auth}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+else:
+	DB_PORT = os.environ.get("DB_PORT", 3306)
+	DATABASE_URL = f"mysql+pymysql://{auth}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
 # Create an engine
 engine = create_engine(
