@@ -1,0 +1,23 @@
+Pytest?
+    Pytest is a powerful tool to Unit test our python application.
+
+    There are 3 types of testing--
+        i)  Manual
+        ii) Unit
+        iii)Integrated
+
+    pip install pytest
+    pip install httpx
+
+    create a "test" directory inside python application
+	Create a __init__.py file inside "test" folder
+	test_todos.py
+
+    test/test_example.py
+    def test_equal_or_not_equal():
+	assert 3 == 3
+
+	pytest => this command will test all the tests available inside "test" folder
+
+
+

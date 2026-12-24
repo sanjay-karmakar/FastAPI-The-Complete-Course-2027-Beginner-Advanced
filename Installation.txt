@@ -129,3 +129,17 @@ SQLite 3
         DELETE FROM todos WHERE id = 3;
 
 
+Pytest?
+    Pytest is a powerful tool to Unit test our python application.
+
+    There are 3 types of testing--
+        i)  Manual
+        ii) Unit
+        iii)Integrated
+
+    pip install pytest
+
+    create a "test" directory inside python application
+	Create a __init__.py file inside "test" folder
+	test_todos.py
+
