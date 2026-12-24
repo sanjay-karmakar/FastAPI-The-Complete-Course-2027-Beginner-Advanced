@@ -31,7 +31,7 @@ Alternate way to start FastAPI application:
 
 
 
-Installing Database
+Installing MySQL Database
     pip install sqlalchemy pymysql cryptography
 
 
@@ -46,6 +46,45 @@ Password package
 
     To generate a secret key:
     python -c "import secrets; print(secrets.token_hex(32))"
+
+
+
+Postgres
+    Password: postgres
+    Posrt: 5432
+
+    New server on pgAdmin
+        password: postgres
+
+    DROP TABLE IF EXISTS users;
+
+    CREATE TABLE users(
+        id SERIAL,
+        email varchar(200) default NULL,
+        username varchar(200) default NULL,
+        first_name varchar(200) default NULL,
+        last_name varchar(200) default NULL,
+        password varchar(200) default NULL,
+        is_active boolean default NULL,
+        role varchar(50) default NULL,
+        PRIMARY KEY (id)
+    );
+
+    DROP TABLE IF EXISTS todos;
+
+    CREATE TABLE todos(
+        id SERIAL,
+        title varchar(200) default NULL,
+        description varchar(255) default NULL,
+        priority integer default NULL,
+        complete boolean default NULL,
+        user_id integer default NULL,
+        PRIMARY KEY (id),
+        FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+
+    Connect with Python-FastAPI:
+        pip install "psycopg[binary]"
 
 
 

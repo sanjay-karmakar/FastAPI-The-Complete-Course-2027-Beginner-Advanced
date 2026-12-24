@@ -49,7 +49,8 @@ async def create_user(db: db_dependency, user_request: UserRequest):
 		last_name=user_request.last_name,
 		password=bcrypt_context.hash(user_request.password),
 		role=user_request.role,
-		is_active=True
+		is_active=True,
+		phone_number=user_request.phone_number
 	)
 
 	try:

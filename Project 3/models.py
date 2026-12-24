@@ -13,6 +13,7 @@ class Users(Base):
 	password = Column(String(255), nullable=False)
 	is_active = Column(Boolean, default=True)
 	role= Column(String(255))
+	phone_number = Column(String(255), nullable=False)
 
 
 class Todos(Base):
