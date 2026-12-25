@@ -46,8 +46,8 @@ client = TestClient(app)
 
 
 @pytest.fixture
-def test_todo():
-	db = TestingSessionLocal()
+def test_todo():	# Execution Order: 2
+	db = TestingSessionLocal()	# Execution Order: 3
 
 	# Create user #1 first (required by PostgreSQL foreign key + non-nullable phone_number)
 	user = models.Users(
@@ -62,7 +62,7 @@ def test_todo():
 		phone_number="1234567890",
 	)
 	db.add(user)
-	db.commit()
+	db.commit()		# Execution Order: 4
 
 	# Create a sample todo linked to user #1
 	todo = models.Todos(
@@ -73,23 +73,27 @@ def test_todo():
 		user_id=1,
 	)
 	db.add(todo)
-	db.commit()
-	db.close()
+	db.commit()		# Execution Order: 5
+	db.close()		# Execution Order: 6
 
-	yield todo  # <--- Runs the test function right here
+	yield todo  # Execution Order: 7, Hits yield todo, pauses test_todo(), and hands todo over to test_read_all
+
+	# Execution Order: 11, Once test_read_all finishes (even if an assert failed),
+	# pytest jumps back into test_todo() right after yield todo
 
 	# Clean up both tables and reset ID counters after the test finishes
-	with engine.connect() as connection:
-		connection.execute(text("DELETE from todos"))
-		connection.execute(text("DELETE from users"))
-		connection.execute(text("ALTER SEQUENCE todos_id_seq RESTART WITH 1;"))
-		connection.execute(text("ALTER SEQUENCE users_id_seq RESTART WITH 1;"))
-		connection.commit()
+	with engine.connect() as connection:	# Execution Order: 12
+		connection.execute(text("DELETE from todos"))	# Execution Order: 13
+		connection.execute(text("DELETE from users"))	# Execution Order: 14
+		connection.execute(text("ALTER SEQUENCE todos_id_seq RESTART WITH 1;"))	# Execution Order: 15
+		connection.execute(text("ALTER SEQUENCE users_id_seq RESTART WITH 1;"))	# Execution Order: 16
+		connection.commit()		# Execution Order: 17
 
 
-def test_read_all(test_todo):
-	response = client.get("/todos")
-	assert response.status_code == status.HTTP_200_OK
+# Read all
+def test_read_all(test_todo):	# Execution Order: 1
+	response = client.get("/todos")		# Execution Order: 8
+	assert response.status_code == status.HTTP_200_OK	# Execution Order: 9
 	assert response.json() == [
 		{
 			"id": 1,
@@ -99,4 +103,18 @@ def test_read_all(test_todo):
 			"complete": False,
 			"user_id": 1
 		}
-	]
+	]	# Execution Order: 10
+
+
+# Read one
+def test_read_one(test_todo):
+	response = client.get("/todos/1")
+	assert response.status_code == status.HTTP_200_OK
+	assert response.json() == {
+		"id": 1,
+		"title": "Learn to code!",
+		"description": "Need to learn to code!",
+		"priority": 2,
+		"complete": False,
+		"user_id": 1
+	}
