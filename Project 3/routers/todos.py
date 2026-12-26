@@ -102,7 +102,7 @@ def update_todo(db: db_dependency, todo_request: TodoRequest, todo_id: int = Pat
 
 	# Return 404 if the ID doesn't exist
 	if todo_model is None:
-		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found.")
+		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
 
 	# Overwrite the existing fields with the validated request data
 	todo_model.title = todo_request.title
@@ -121,13 +121,13 @@ def update_todo(db: db_dependency, todo_request: TodoRequest, todo_id: int = Pat
 
 # DELETE (DELETE) - Delete an existing todo by ID
 @router.delete("/delete-todo/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_todo(db: db_dependency, todo_request: TodoRequest, todo_id: int = Path(gt=0)):
+def delete_todo(db: db_dependency, todo_id: int = Path(gt=0)):
 	# Fetch the existing record from MySQL
 	todo_model = db.query(models.Todos).filter(models.Todos.id == todo_id).first()
 
 	# Return 404 if the ID doesn't exist
 	if todo_model is None:
-		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found.")
+		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
 
 	# Stage the record for deletion and commit the change to MySQL
 	db.delete(todo_model)

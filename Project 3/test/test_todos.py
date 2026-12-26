@@ -14,7 +14,6 @@ import models
 from starlette import status
 
 # 1. Connect to your brand-new PostgreSQL test database
-# (Replace 'root' if you used a different Postgres password)
 DATABASE_URL = f"postgresql+psycopg://postgres:postgres@localhost:5432/python_todoapp_test"
 
 engine = create_engine(DATABASE_URL)
@@ -126,3 +125,29 @@ def test_read_one_not_found(test_todo):
 	response = client.get("/todos/999")
 	assert response.status_code == status.HTTP_404_NOT_FOUND
 	assert response.json() == {'detail': 'Todo not found'}
+
+
+
+# Create one - POST
+def test_create_todo(test_todo):
+	request_data = {
+		"title": "New todo!",
+		"description": "New todo description!",
+		"priority": 5,
+		"complete": False,
+		"user_id": 1
+	}
+
+	response = client.post("/todos/create-todo", json=request_data)
+	assert response.status_code == status.HTTP_201_CREATED
+
+	db = TestingSessionLocal()
+	todo = db.query(models.Todos).filter(models.Todos.id == 2).first()
+	db.close()
+
+	assert todo.title == request_data.get("title")
+	assert todo.description == request_data.get("description")
+	assert todo.priority == request_data.get("priority")
+	assert todo.complete == request_data.get("complete")
+	assert todo.user_id == request_data.get("user_id")
+
