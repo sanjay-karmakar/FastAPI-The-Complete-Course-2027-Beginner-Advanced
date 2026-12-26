@@ -19,7 +19,7 @@ db_dependency = Annotated[Session, Depends(get_db)]
 user_dependency = Annotated[str, Depends(get_current_user)]
 
 
-@router.get("/todos", status_code=status.HTTP_200_OK)
+@router.get("/todo", status_code=status.HTTP_200_OK)
 async def read_all(user: user_dependency, db: db_dependency):
 	if user is None or user.get("user_role") != 'admin':
 		raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication Failed, you do not have sufficient privileges")
@@ -37,7 +37,7 @@ async def delete_one_by_admin(user: user_dependency, db: db_dependency, todo_id:
 
 	# Return 404 if the ID doesn't exist
 	if todo is None:
-		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found.")
+		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Todo not found")
 
 	# Stage the record for deletion and commit the change to MySQL
 	db.delete(todo)
