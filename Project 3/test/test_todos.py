@@ -151,3 +151,41 @@ def test_create_todo(test_todo):
 	assert todo.complete == request_data.get("complete")
 	assert todo.user_id == request_data.get("user_id")
 
+
+
+# Update one - PUT
+def test_update_todo(test_todo):
+	request_data = {
+		"title": "New updated todo!",
+		"description": "Updated description!",
+		"priority": 4,
+		"complete": True,
+	}
+
+	response = client.put("/todos/update-todo/1", json=request_data)
+	assert response.status_code == status.HTTP_204_NO_CONTENT
+
+	db = TestingSessionLocal()
+	todo = db.query(models.Todos).filter(models.Todos.id == 1).first()
+	db.close()
+
+	assert todo.title == request_data.get("title")
+	assert todo.description == request_data.get("description")
+	assert todo.priority == request_data.get("priority")
+	assert todo.complete == request_data.get("complete")
+
+
+
+# Update one (Not found) - PUT
+def test_update_todo_not_found(test_todo):
+	request_data = {
+		"title": "New updated todo!",
+		"description": "Updated description!",
+		"priority": 4,
+		"complete": True,
+	}
+
+	response = client.put("/todos/update-todo/999", json=request_data)
+	assert response.status_code == status.HTTP_404_NOT_FOUND
+	assert response.json() == {'detail': 'Todo not found'}
+
