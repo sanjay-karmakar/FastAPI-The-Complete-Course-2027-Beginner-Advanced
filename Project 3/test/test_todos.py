@@ -189,3 +189,23 @@ def test_update_todo_not_found(test_todo):
 	assert response.status_code == status.HTTP_404_NOT_FOUND
 	assert response.json() == {'detail': 'Todo not found'}
 
+
+
+# Delete one - DELETE
+def test_delete_one(test_todo):
+	response = client.delete("/todos/delete-todo/1")
+	assert response.status_code == status.HTTP_204_NO_CONTENT
+
+	db = TestingSessionLocal()
+	todo = db.query(models.Todos).filter(models.Todos.id == 1).first()
+	db.close()
+
+	assert todo is None
+
+
+
+# Delete one (Not Found) - DELETE
+def test_delete_one_not_found(test_todo):
+	response = client.delete("/todos/delete-todo/999")
+	assert response.status_code == status.HTTP_404_NOT_FOUND
+	assert response.json() == {'detail': 'Todo not found'}
