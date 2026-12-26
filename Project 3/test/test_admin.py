@@ -7,7 +7,7 @@ app.dependency_overrides[get_current_user] = override_get_current_user
 
 
 # Read all
-def test_admin_read_all(test_todo):
+def test_admin_read_all_todos(test_todo):
 	response = client.get("/admin/todo")
 
 	assert response.status_code == status.HTTP_200_OK
@@ -25,7 +25,7 @@ def test_admin_read_all(test_todo):
 
 
 # Delete one - DELETE
-def test_admin_delete_one(test_todo):
+def test_admin_delete_todo(test_todo):
 	response = client.delete("/admin/todo/1")
 
 	assert response.status_code == status.HTTP_204_NO_CONTENT
@@ -33,3 +33,12 @@ def test_admin_delete_one(test_todo):
 	db = TestingSessionLocal()
 	todo = db.query(models.Todos).filter(models.Todos.id == 1).first()
 	assert todo is None
+
+
+
+# Delete one (Not Found) - DELETE
+def test_admin_delete_todo_not_found(test_todo):
+	response = client.delete("/admin/todo/999")
+
+	assert response.status_code == status.HTTP_404_NOT_FOUND
+	assert response.json() == {'detail': 'Todo not found'}
