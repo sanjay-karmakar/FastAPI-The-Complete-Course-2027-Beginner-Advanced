@@ -33,7 +33,7 @@ def override_get_db():
 
 # 3. Fake logged-in user
 def override_get_current_user():
-	return { 'username': 'testuser', 'user_id': 1, 'role': 'admin' }
+	return { 'username': 'testuser', 'user_id': 1, 'user_role': 'admin' }
 
 
 app.dependency_overrides[get_db] = override_get_db
